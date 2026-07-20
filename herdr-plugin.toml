@@ -1,0 +1,18 @@
+id = "herdr-google-gmail"
+name = "herdr-google-gmail"
+version = "0.1.0"
+description = "fzf-driven Gmail browser and background notification plugin."
+min_herdr_version = "0.7.0"
+platforms = ["linux", "macos"]
+
+[[panes]]
+id = "google-gmail"
+title = "google-gmail"
+placement = "split"
+command = ["bash", "-c", "exec bash \"${HERDR_GOOGLE_GMAIL_PANEL}\""]
+
+[[actions]]
+id = "open-google-gmail"
+title = "Open Gmail Panel"
+contexts = ["workspace"]
+command = ["bash", "scripts/open-google-gmail.sh"]
