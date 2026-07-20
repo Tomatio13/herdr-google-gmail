@@ -7,35 +7,33 @@ set -uo pipefail
 
 herdr_bin="${HERDR_BIN_PATH:-herdr}"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
-panel="$script_dir/panel.sh"
 daemon_script="$script_dir/daemon.sh"
 
 # Launch background mail check daemon if not running
 if ! pgrep -f "$daemon_script" >/dev/null 2>&1; then
-  nohup bash "$daemon_script" >/dev/null 2>&1 &
+	nohup bash "$daemon_script" >/dev/null 2>&1 &
 fi
 
 # Root the panel at the invoking pane's directory, not the plugin install dir.
 target_cwd() {
-  local cwd=""
-  if command -v jq >/dev/null 2>&1; then
-    cwd="$(printf '%s' "${HERDR_PLUGIN_CONTEXT_JSON:-}" | jq -r '
+	local cwd=""
+	if command -v jq >/dev/null 2>&1; then
+		cwd="$(printf '%s' "${HERDR_PLUGIN_CONTEXT_JSON:-}" | jq -r '
       (.focused_pane_cwd // .workspace_cwd // .cwd // "")' 2>/dev/null)" || cwd=""
-    if [ -z "$cwd" ]; then
-      cwd="$("$herdr_bin" pane list 2>/dev/null | jq -r '
+		if [ -z "$cwd" ]; then
+			cwd="$("$herdr_bin" pane list 2>/dev/null | jq -r '
         [.result.panes[]? | select(.focused == true)][0].cwd // ""' 2>/dev/null)" || cwd=""
-    fi
-  fi
-  [ -d "$cwd" ] || cwd="$HOME"
-  printf '%s' "$cwd"
+		fi
+	fi
+	[ -d "$cwd" ] || cwd="$HOME"
+	printf '%s' "$cwd"
 }
 
 open_pane() {
-  exec "$herdr_bin" plugin pane open \
-    --plugin herdr-google-gmail --entrypoint google-gmail \
-    --placement split --direction right --focus \
-    --cwd "$(target_cwd)" \
-    --env "HERDR_GOOGLE_GMAIL_PANEL=$panel"
+	exec "$herdr_bin" plugin pane open \
+		--plugin herdr-google-gmail --entrypoint google-gmail \
+		--placement split --direction right --focus \
+		--cwd "$(target_cwd)"
 }
 
 command -v jq >/dev/null 2>&1 || open_pane
@@ -56,16 +54,15 @@ decision="$(printf '%s' "$panes" | jq -r '
     end' 2>/dev/null)" || decision="OPEN"
 
 case "$decision" in
-  "FOCUS "*)
-    pid="${decision#FOCUS }"
-    "$herdr_bin" pane zoom "$pid" --on >/dev/null 2>&1 || true
-    exec "$herdr_bin" pane zoom "$pid" --off
-    ;;
-  "CLOSE "*)
-    pid="${decision#CLOSE }"
-    exec "$herdr_bin" pane close "$pid"
-    ;;
-  *)
-    open_pane
-    ;;
+"FOCUS "*)
+	pid="${decision#FOCUS }"
+	exec "$herdr_bin" plugin pane focus "$pid"
+	;;
+"CLOSE "*)
+	pid="${decision#CLOSE }"
+	exec "$herdr_bin" pane close "$pid"
+	;;
+*)
+	open_pane
+	;;
 esac

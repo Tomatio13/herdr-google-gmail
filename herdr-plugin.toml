@@ -9,7 +9,7 @@ platforms = ["linux", "macos"]
 id = "google-gmail"
 title = "google-gmail"
 placement = "split"
-command = ["bash", "-c", "exec bash \"${HERDR_GOOGLE_GMAIL_PANEL}\""]
+command = ["bash", "scripts/panel.sh"]
 
 [[actions]]
 id = "open-google-gmail"

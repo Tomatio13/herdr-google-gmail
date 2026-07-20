@@ -1,6 +1,6 @@
 # herdr-google-gmail
 
-`herdr-google-gmail` は、ターミナルワークスペースツールである [herdr](https://herdr.dev/) 用の Gmail 連携プラグインです。`fzf` と [gogcli](https://github.com/ogulcancelik/gogcli)（Google Workspace CLI）を駆使した TUI パネルを提供し、受信トレイの閲覧やメール操作（既読化、ブラウザ起動、ゴミ箱への移動など）を行えます。また、バックグラウンドでのメール監視と新着通知デーモンも搭載しています。
+`herdr-google-gmail` は、ターミナルワークスペースツールである [herdr](https://herdr.dev/) 用の Gmail 連携プラグインです。`fzf` と [gogcli](https://github.com/steipete/gogcli)（Google Workspace CLI）を駆使した TUI パネルを提供し、受信トレイの閲覧やメール操作（既読化、ブラウザ起動、ゴミ箱への移動など）を行えます。また、バックグラウンドでのメール監視と新着通知デーモンも搭載しています。
 
 ## 主な機能
 
@@ -22,8 +22,8 @@
 1. **[herdr](https://herdr.dev/)** (v0.7.0 以上)
 2. **[fzf](https://github.com/junegunn/fzf)**
 3. **[jq](https://jqlang.github.io/jq/)**
-4. **[gogcli (gog)](https://github.com/ogulcancelik/gogcli)**
-   - インストール後、Google アカウントとの認証設定（`gog login` 等）を完了させ、`gog gmail search` コマンドが単体で動作する状態にしてください。
+4. **[gogcli (gog)](https://github.com/steipete/gogcli)**
+   - インストール後、Google アカウントとの認証設定を完了させ、`gog gmail messages search "label:INBOX" --max 1` が単体で動作する状態にしてください。
 5. **Python 3** (メールのテキスト整形処理用)
 
 ## インストール方法
@@ -52,16 +52,16 @@ herdr plugin link $(pwd)
 ```toml
 [[keys.command]]
 key = "prefix+shift+m"
-type = "shell"
-command = "herdr plugin action invoke open-google-gmail --plugin herdr-google-gmail"
+type = "plugin_action"
+command = "herdr-google-gmail.open-google-gmail"
 description = "Open Gmail Panel"
 ```
 
-上記の設定を行うことで、設定したキー（例: `prefix` のあとに `Shift+M`）を押すだけで Gmail パネルが現在のタブの右側にスプリットペインとして起動・トグル（すでに開いていればズーム/フォーカス、あるいはクローズ）します。
+上記の設定を行うことで、設定したキー（例: `prefix` のあとに `Shift+M`）を押すだけで Gmail パネルが現在のタブの右側にスプリットペインとして起動します。すでに開いている場合は、そのペインへフォーカスするか、フォーカス中なら閉じます。
 
 ## カスタマイズ
 
-バックグラウンド監視のチェック間隔（秒数）を変更したい場合は、環境変数 `HERDR_GMAIL_CHECK_INTERVAL` を設定してください。デフォルトは `900`（15分）です。
+バックグラウンド監視のチェック間隔（秒数）を変更したい場合は、Herdr の起動前に環境変数 `HERDR_GMAIL_CHECK_INTERVAL` を設定してください。`60` 以上の整数を指定する必要があり、デフォルトは `900`（15分）です。
 
 例 (5分に変更):
 ```bash
@@ -70,8 +70,15 @@ export HERDR_GMAIL_CHECK_INTERVAL=300
 
 ## プラグインの構成
 
-- [herdr-plugin.toml](file:///home/masato/Workspace/herdr-google-gmail/herdr-plugin.toml): プラグインのメタデータ、ペイン、アクションの定義。
-- [scripts/open-google-gmail.sh](file:///home/masato/Workspace/herdr-google-gmail/scripts/open-google-gmail.sh): Gmailパネルのトグル制御（開く、ズーム、閉じる）および監視デーモンの起動を担当するスクリプト。
-- [scripts/panel.sh](file:///home/masato/Workspace/herdr-google-gmail/scripts/panel.sh): `gogcli` から受信トレイを取得し、`fzf` による TUI 受信トレイを表示・操作するためのメインロジック。
-- [scripts/daemon.sh](file:///home/masato/Workspace/herdr-google-gmail/scripts/daemon.sh): バックグラウンドで周期的に新着チェックを行い、`herdr` 経由で通知を送るデーモンスクリプト。
-- [scripts/html_to_text.py](file:///home/masato/Workspace/herdr-google-gmail/scripts/html_to_text.py): HTML形式のメールからタグを除去し、改行や余白を維持した読みやすいプレーンテキストへフォーマットするPythonスクリプト。
+- [herdr-plugin.toml](herdr-plugin.toml): プラグインのメタデータ、ペイン、アクションの定義。
+- [scripts/open-google-gmail.sh](scripts/open-google-gmail.sh): Gmailパネルの開閉と監視デーモンの起動を担当するスクリプト。
+- [scripts/panel.sh](scripts/panel.sh): `gogcli` から受信トレイを取得し、`fzf` で表示・操作するメインロジック。
+- [scripts/daemon.sh](scripts/daemon.sh): 新着メールを定期確認し、Herdr経由で通知するデーモン。
+- [scripts/messages.sh](scripts/messages.sh): システムのロケールに応じて英語または日本語の通知文を選択するスクリプト。
+- [scripts/html_to_text.py](scripts/html_to_text.py): HTML形式のメールを読みやすいプレーンテキストへ変換するスクリプト。
+
+## テスト
+
+```bash
+python3 -m unittest discover -s tests -v
+```
