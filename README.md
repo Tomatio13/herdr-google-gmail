@@ -59,6 +59,8 @@ description = "Open Gmail Panel"
 
 With this configuration, pressing the shortcut (e.g., `prefix` followed by `Shift+M`) opens the Gmail panel as a split pane on the right side of your active tab. If the panel is already open but unfocused, it focuses the panel; if it is currently focused, it closes the panel.
 
+Herdr may start the panel in the invoking pane's working directory. The plugin resolves its scripts through Herdr's `HERDR_PLUGIN_ROOT` environment variable, so the keybinding also works from workspaces outside this repository.
+
 ## Customization
 
 Set `HERDR_GMAIL_CHECK_INTERVAL` before starting Herdr to override the background sync frequency. The value must be an integer of at least `60` seconds; the default is `900` seconds.
