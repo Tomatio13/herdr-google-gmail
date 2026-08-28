@@ -61,7 +61,7 @@ act_on_email() {
 	printf -v preview_command 'bash %q preview %q' "$0" "$id"
 
 	while true; do
-		choice="$(printf '%s\n' "Open in Browser" "Trash" "Back" |
+		choice="$(printf '%s\n' "Open in Browser" "Archive" "Trash" "Back" |
 			fzf --reverse --height=100% --prompt="$subject > " \
 				--header="Email Actions" \
 				--preview "$preview_command" \
@@ -74,6 +74,15 @@ act_on_email() {
 				open_url "$url" && toast "Gmail" "Opened email in browser"
 			else
 				toast "Gmail" "Failed to get email URL"
+			fi
+			;;
+		"Archive")
+			toast "Gmail" "Archiving email..."
+			if gog gmail archive "$thread_id" --thread --no-input >/dev/null 2>&1; then
+				toast "Gmail" "Archived email"
+				return
+			else
+				toast "Gmail" "Failed to archive email"
 			fi
 			;;
 		"Trash")
