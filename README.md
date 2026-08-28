@@ -1,6 +1,6 @@
 # herdr-google-gmail
 
-`herdr-google-gmail` is a Gmail integration plugin for [herdr](https://herdr.dev/), a terminal workspace tool. It provides a TUI panel powered by `fzf` and [gogcli](https://github.com/steipete/gogcli) (Google Workspace CLI) to browse your inbox, perform actions (mark read, open in browser, trash), and run a background mail-check notification daemon.
+`herdr-google-gmail` is a Gmail integration plugin for [herdr](https://herdr.dev/), a terminal workspace tool. It provides a TUI panel powered by `fzf` and [gogcli](https://github.com/steipete/gogcli) (Google Workspace CLI) to browse your inbox, perform actions (mark read, open in browser, archive, trash), and run a background mail-check notification daemon.
 
 ## Features
 
@@ -10,6 +10,7 @@
 - **Rich Preview**: Displays formatted plain text (with preserved spacing and line breaks), sender, subject, and date in the `fzf` preview pane.
 - **Email Actions**:
   - **Open in Browser**: Open the email thread in your default browser.
+  - **Archive**: Archive the email thread by removing it from the inbox.
   - **Trash**: Move the email to trash.
 - **Background Notification**:
   - Checks for new unread mail every 15 minutes (default) in the background and sends a popup notification via `herdr`.
